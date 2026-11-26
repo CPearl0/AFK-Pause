@@ -1,0 +1,12 @@
+pluginManagement {
+    repositories {
+        maven {
+            name = 'MinecraftForge'
+            url = 'https://maven.minecraftforge.net/'
+            content { includeGroupByRegex 'net\\.minecraftforge(\\..*)?' }
+        }
+        gradlePluginPortal()
+    }
+}
+
+rootProject.name = 'afkpause'

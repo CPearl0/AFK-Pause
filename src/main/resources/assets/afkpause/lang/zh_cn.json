@@ -1,0 +1,8 @@
+{
+  "afkpause.enter": "进入挂机",
+  "afkpause.tooltip": "最小化 Minecraft，暂停绘图、声音和输入。还原窗口即可返回。",
+  "afkpause.tray": "AFK Pause · 双击返回 Minecraft",
+  "afkpause.command.heap.disabled": "挂机 GC 加速已关闭。",
+  "afkpause.command.heap.value": "挂机 Java 堆用量阈值为 %s MiB。",
+  "afkpause.command.heap.saved": "已保存。%s 下次进入挂机时生效。"
+}

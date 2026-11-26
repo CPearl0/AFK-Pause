@@ -1,0 +1,25 @@
+{
+  "required": true,
+  "minVersion": "0.8.5",
+  "package": "io.github.cpearl0.afkpause.mixin",
+  "plugin": "io.github.cpearl0.afkpause.forge.AfkMixinPlugin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "afkpause.refmap.json",
+  "client": [
+    "MinecraftMixin",
+    "KeyboardHandlerMixin",
+    "MouseHandlerMixin",
+    "ParticleEngineMixin",
+    "SoundEngineMixin",
+    "AudioLibraryAccessor",
+    "MusicManagerMixin",
+    "AmbientSoundHandlerMixin",
+    "GameNarratorMixin",
+    "ConnectionMixin",
+    "ReconnectScreenAccessor",
+    "DisconnectedScreenAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

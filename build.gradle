@@ -1,0 +1,81 @@
+buildscript {
+    repositories {
+        maven {
+            url = 'https://maven.minecraftforge.net/'
+            content { includeGroup 'org.spongepowered' }
+        }
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'org.spongepowered:mixingradle:0.7.38'
+    }
+}
+
+plugins {
+    id 'net.minecraftforge.gradle' version '6.0.54'
+}
+
+apply plugin: 'org.spongepowered.mixin'
+
+group = 'io.github.cpearl0.afkpause'
+version = mod_version
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+minecraft {
+    mappings channel: 'official', version: minecraft_version
+
+    runs {
+        client {
+            workingDirectory project.file('run')
+            mods {
+                afkpause {
+                    source sourceSets.main
+                }
+            }
+        }
+    }
+}
+
+repositories {
+    maven {
+        url = 'https://maven.minecraftforge.net/'
+        content { includeGroup 'org.spongepowered' }
+    }
+}
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+}
+
+mixin {
+    add sourceSets.main, 'afkpause.refmap.json'
+    config 'afkpause.mixins.json'
+}
+
+tasks.named('processResources', ProcessResources) {
+    def properties = [
+        mod_id: mod_id,
+        mod_version: mod_version,
+        minecraft_version: minecraft_version
+    ]
+    inputs.properties properties
+    filesMatching('META-INF/mods.toml') { expand properties }
+}
+
+tasks.named('jar', Jar) {
+    archiveBaseName = "${mod_id}-forge-${minecraft_version}"
+    from('LICENSE')
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    manifest.attributes(
+        'Implementation-Version': project.version,
+        'MixinConfigs': 'afkpause.mixins.json'
+    )
+    finalizedBy 'reobfJar'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
