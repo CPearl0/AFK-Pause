@@ -10,6 +10,7 @@
     "KeyboardHandlerMixin",
     "MouseHandlerMixin",
     "ParticleEngineMixin",
+    "ParticleEngineAccessor",
     "SoundEngineMixin",
     "AudioLibraryAccessor",
     "MusicManagerMixin",

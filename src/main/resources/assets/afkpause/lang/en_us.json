@@ -1,8 +1,5 @@
 {
   "afkpause.enter": "Enter AFK",
   "afkpause.tooltip": "Minimize Minecraft and pause rendering, sound, and input. Restore the window to return.",
-  "afkpause.tray": "AFK Pause · Double-click to return to Minecraft",
-  "afkpause.command.heap.disabled": "AFK garbage collection tuning is off.",
-  "afkpause.command.heap.value": "The AFK Java heap target is %s MiB.",
-  "afkpause.command.heap.saved": "Saved. %s This applies the next time you enter AFK mode."
+  "afkpause.tray": "AFK Pause · Double-click to return to Minecraft"
 }

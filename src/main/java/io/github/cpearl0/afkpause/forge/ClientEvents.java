@@ -1,7 +1,5 @@
 package io.github.cpearl0.afkpause.forge;
 
-import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import io.github.cpearl0.afkpause.client.AfkMode;
 import io.github.cpearl0.afkpause.client.compat.ftb.FtbEssentialsNickname;
 import net.minecraft.client.Minecraft;
@@ -9,12 +7,9 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.PauseScreen;
-import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.client.event.RegisterClientCommandsEvent;
 import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
@@ -28,28 +23,6 @@ public final class ClientEvents {
     private static final int GAP = 2;
 
     private ClientEvents() {}
-
-    @SubscribeEvent
-    public static void registerCommands(RegisterClientCommandsEvent event) {
-        event.getDispatcher().register(Commands.literal(AfkPause.MOD_ID)
-                .then(Commands.literal("heap")
-                        .executes(context -> reportHeapTarget(context.getSource(), false))
-                        .then(Commands.argument("mib", IntegerArgumentType.integer(0))
-                                .executes(context -> {
-                                    // Forge client configs save synchronously on set.
-                                    ClientConfig.AFK_HEAP_TARGET_MIB.set(IntegerArgumentType.getInteger(context, "mib"));
-                                    return reportHeapTarget(context.getSource(), true);
-                                }))));
-    }
-
-    private static int reportHeapTarget(CommandSourceStack source, boolean saved) {
-        int targetMiB = ClientConfig.AFK_HEAP_TARGET_MIB.get();
-        Component status = targetMiB == 0
-                ? Component.translatable("afkpause.command.heap.disabled")
-                : Component.translatable("afkpause.command.heap.value", targetMiB);
-        source.sendSuccess(() -> saved ? Component.translatable("afkpause.command.heap.saved", status) : status, false);
-        return Command.SINGLE_SUCCESS;
-    }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void addPauseButton(ScreenEvent.Init.Post event) {
@@ -78,8 +51,7 @@ public final class ClientEvents {
             }
         }
         Component tip = Component.translatable("afkpause.tooltip");
-        event.addListener(Button.builder(label,
-                        button -> AfkMode.enter(Minecraft.getInstance(), ClientConfig.AFK_HEAP_TARGET_MIB.get()))
+        event.addListener(Button.builder(label, button -> AfkMode.enter(Minecraft.getInstance()))
                 .bounds(x, y, width, BUTTON_HEIGHT)
                 .tooltip(Tooltip.create(tip))
                 .build());

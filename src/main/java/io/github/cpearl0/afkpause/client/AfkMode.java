@@ -3,6 +3,7 @@ package io.github.cpearl0.afkpause.client;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
 import io.github.cpearl0.afkpause.client.platform.WindowsTray;
+import io.github.cpearl0.afkpause.mixin.ParticleEngineAccessor;
 import java.util.concurrent.TimeUnit;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -26,14 +27,12 @@ public final class AfkMode {
     private boolean wasIconified;
     private long skippedFrames;
     private WindowsTray tray;
-    private final AfkHeapPolicy heapPolicy;
     private Connection connection;
     private AfkReconnect reconnect;
 
-    private AfkMode(long window, Connection connection, int heapTargetMiB) {
+    private AfkMode(long window, Connection connection) {
         this.window = window;
         this.connection = connection;
-        this.heapPolicy = AfkHeapPolicy.create(heapTargetMiB);
     }
 
     public static boolean isActive() {
@@ -51,12 +50,13 @@ public final class AfkMode {
                 && minecraft.level != null && minecraft.player != null && minecraft.player.isAlive();
     }
 
-    public static void enter(Minecraft minecraft, int heapTargetMiB) {
+    public static void enter(Minecraft minecraft) {
         if (isActive() || !canEnter(minecraft)) return;
 
-        var session = new AfkMode(minecraft.getWindow().getWindow(), minecraft.getConnection().getConnection(), heapTargetMiB);
+        var session = new AfkMode(minecraft.getWindow().getWindow(), minecraft.getConnection().getConnection());
         current = session;
         KeyMapping.releaseAll();
+        ((ParticleEngineAccessor) minecraft.particleEngine).afkpause$clearParticles();
         minecraft.getSoundManager().pause();
         minecraft.getNarrator().clear();
         GLFW.glfwIconifyWindow(session.window);
@@ -117,7 +117,6 @@ public final class AfkMode {
         AfkMode session = current;
         if (session == null) return;
         current = null;
-        if (session.heapPolicy != null) session.heapPolicy.close();
         if (session.tray != null) session.tray.close();
         if (session.isIconified()) GLFW.glfwRestoreWindow(session.window);
         KeyMapping.releaseAll();
@@ -134,7 +133,6 @@ public final class AfkMode {
             return false;
         }
 
-        if (session.heapPolicy != null) session.heapPolicy.sample();
         // Loading overlays advance while rendering, and the terrain screen needs the spawn chunk compiled.
         if (session.reconnect != null
                 && (minecraft.getOverlay() != null || minecraft.screen instanceof ReceivingLevelScreen)) return false;
